@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
 import 'package:network_info_plus/network_info_plus.dart';
@@ -192,7 +192,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final headingStyle = theme.textTheme.subtitle1!
+    final headingStyle = theme.textTheme.titleMedium!
         .copyWith(fontWeight: FontWeight.bold, color: theme.primaryColor);
     return Scaffold(
       appBar: AppBar(
@@ -277,8 +277,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
           dense: widget.settings.dense,
           title: ElevatedButton(
             style: ElevatedButton.styleFrom(
-              primary: theme.buttonTheme.colorScheme!.primary,
-              onPrimary: Colors.white,
+              backgroundColor: theme.buttonTheme.colorScheme!.primary,
+              foregroundColor: Colors.white,
             ),
             onPressed: !testingConnection ? _testConnection : null,
             child: Row(

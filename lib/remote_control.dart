@@ -4,7 +4,7 @@ import 'dart:math' as math;
 import 'dart:ui';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:http/http.dart' as http;
@@ -23,6 +23,7 @@ import 'settings_screen.dart';
 import 'utils.dart';
 import 'vlc_configuration_guide.dart';
 import 'widgets.dart';
+import 'bluetooth_control_service.dart';
 
 var _headerFooterBgColor = const Color.fromRGBO(241, 241, 241, 1.0);
 const _tickIntervalSeconds = 1;
@@ -35,7 +36,9 @@ enum _PopupMenuChoice {
   playbackSpeed,
   settings,
   snapshot,
-  subtitleTrack
+  subtitleTrack,
+  connectBluetoothSpeaker,
+  restartBluetooth,
 }
 
 class RemoteControl extends StatefulWidget {
@@ -54,6 +57,7 @@ class RemoteControl extends StatefulWidget {
 
 class _RemoteControlState extends State<RemoteControl> {
   //#region Setup state
+  late final BluetoothControlService _btService;
   bool _autoConnecting = false;
   String? _autoConnectError;
   String? _autoConnectHost;
@@ -148,6 +152,7 @@ class _RemoteControlState extends State<RemoteControl> {
   @override
   initState() {
     super.initState();
+    _btService = BluetoothControlService(settings: widget.settings);
     _scrollController.addListener(_handleScroll);
     _checkWifi();
   }
@@ -631,6 +636,12 @@ class _RemoteControlState extends State<RemoteControl> {
   //#region Popup menu
   _onPopupMenuChoice(_PopupMenuChoice choice) {
     switch (choice) {
+      case _PopupMenuChoice.connectBluetoothSpeaker:
+        _connectBluetoothSpeaker();
+        break;
+      case _PopupMenuChoice.restartBluetooth:
+        _restartBluetooth();
+        break;
       case _PopupMenuChoice.audioTrack:
         _chooseAudioTrack();
         break;
@@ -762,6 +773,44 @@ class _RemoteControlState extends State<RemoteControl> {
 
   _takeSnapshot() {
     _statusCommand('snapshot');
+  }
+
+  Future<void> _restartBluetooth() async {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => const Center(child: CircularProgressIndicator()),
+    );
+
+    final success = await _btService.restartBluetooth();
+
+    if (!mounted) return;
+    Navigator.of(context).pop();
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(success ? 'Bluetooth перезагружен' : 'Ошибка перезагрузки'),
+      ),
+    );
+  }
+
+  Future<void> _connectBluetoothSpeaker() async {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => const Center(child: CircularProgressIndicator()),
+    );
+
+    final success = await _btService.connectSpeaker();
+
+    if (!mounted) return;
+    Navigator.of(context).pop();
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(success ? 'Колонка подключена' : 'Ошибка подключения'),
+      ),
+    );
   }
 
   /// Convert the VLC playback [_rate] to a slider value between 0.0 and 1.0,
@@ -1012,7 +1061,9 @@ class _RemoteControlState extends State<RemoteControl> {
   _setVolumeRelative(int relativeValue) {
     // Nothing to do if already min or max
     if ((_volume <= 0 && relativeValue < 0) ||
-        (_volume >= 512 && relativeValue > 0)) return;
+        (_volume >= 512 && relativeValue > 0)) {
+      return;
+    }
     _ignoreVolumeStatusBefore = DateTime.now();
     // Preempt the expected volume
     setState(() {
@@ -1227,7 +1278,7 @@ class _RemoteControlState extends State<RemoteControl> {
               child: ListTile(
                 contentPadding: const EdgeInsets.only(left: 14),
                 dense: widget.settings.dense,
-                title: const Text('Remote Control for VLC 1.5.0',
+                title: const Text('Remote Control for VLC and Bluetooth',
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(fontWeight: FontWeight.bold),
                 ),
@@ -1261,6 +1312,22 @@ class _RemoteControlState extends State<RemoteControl> {
                         onSelected: _onPopupMenuChoice,
                         itemBuilder: (context) {
                           return [
+                            PopupMenuItem(
+                              value: _PopupMenuChoice.restartBluetooth,
+                              child: ListTile(
+                                dense: widget.settings.dense,
+                                leading: const Icon(Icons.bluetooth_disabled),
+                                title: const Text('Restart Bluetooth'),
+                              ),
+                            ),
+                            PopupMenuItem(
+                              value: _PopupMenuChoice.connectBluetoothSpeaker,
+                              child: ListTile(
+                                dense: widget.settings.dense,
+                                leading: const Icon(Icons.speaker),
+                                title: const Text('Connect BT-Speaker'),
+                              ),
+                            ),
                             PopupMenuItem(
                               value: _PopupMenuChoice.subtitleTrack,
                               enabled:
@@ -1366,13 +1433,13 @@ class _RemoteControlState extends State<RemoteControl> {
 
   Widget _buildMainContent() {
     final theme = Theme.of(context);
-    final headingStyle = theme.textTheme.subtitle1!
+    final headingStyle = theme.textTheme.titleMedium!
         .copyWith(fontWeight: FontWeight.bold, color: theme.primaryColor);
     if (!widget.settings.connection.hasIp) {
       return Expanded(
         child: ListView(padding: const EdgeInsets.all(16), children: [
           Text('Remote Control for VLC Setup',
-              style: theme.textTheme.headline5),
+              style: theme.textTheme.headlineSmall),
           const SizedBox(height: 16),
           Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Text('1. VLC configuration', style: headingStyle),
@@ -1382,13 +1449,13 @@ class _RemoteControlState extends State<RemoteControl> {
             const SizedBox(height: 8),
             ElevatedButton(
               style: ElevatedButton.styleFrom(
-                primary: theme.buttonTheme.colorScheme!.primary,
-                onPrimary: Colors.white,
+                backgroundColor: theme.buttonTheme.colorScheme!.primary,
+                foregroundColor: Colors.white,
               ),
               onPressed: _showConfigurationGuide,
               child: Row(
                 mainAxisSize: MainAxisSize.min,
-                children: const <Widget>[
+                children: <Widget>[
                   Icon(Icons.traffic),
                   SizedBox(width: 8.0),
                   Text('VLC Configuration Guide'),
@@ -1405,8 +1472,8 @@ class _RemoteControlState extends State<RemoteControl> {
             const SizedBox(height: 8),
             ElevatedButton(
               style: ElevatedButton.styleFrom(
-                primary: theme.buttonTheme.colorScheme!.primary,
-                onPrimary: Colors.white,
+                backgroundColor: theme.buttonTheme.colorScheme!.primary,
+                foregroundColor: Colors.white,
               ),
               onPressed: !_autoConnecting ? _autoConnect : null,
               child: Row(
@@ -1460,13 +1527,13 @@ class _RemoteControlState extends State<RemoteControl> {
             const SizedBox(height: 8),
             ElevatedButton(
               style: ElevatedButton.styleFrom(
-                primary: theme.buttonTheme.colorScheme!.primary,
-                onPrimary: Colors.white,
+                backgroundColor: theme.buttonTheme.colorScheme!.primary,
+                foregroundColor: Colors.white,
               ),
               onPressed: _showSettings,
               child: Row(
                 mainAxisSize: MainAxisSize.min,
-                children: const <Widget>[
+                children: <Widget>[
                   Icon(Icons.settings),
                   SizedBox(width: 8.0),
                   Text('Configure VLC Connection'),
@@ -1744,7 +1811,7 @@ class _RemoteControlState extends State<RemoteControl> {
                         _state != 'stopped' ? formatTime(_time) : '––:––',
                         style: TextStyle(
                           color: _pollingTicker.isActive
-                              ? theme.textTheme.bodyText2!.color
+                              ? theme.textTheme.bodyMedium!.color
                               : theme.disabledColor,
                         ),
                       ),
@@ -1962,7 +2029,7 @@ class _ConnectionAnimationState extends State<ConnectionAnimation>
           const Text('Trying to connect to VLC…'),
           const SizedBox(height: 16),
           IconButton(
-            color: theme.textTheme.caption!.color,
+            color: theme.textTheme.bodySmall!.color,
             iconSize: 48,
             icon: const Icon(Icons.settings),
             onPressed: widget.showSettings,

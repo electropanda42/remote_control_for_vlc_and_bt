@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:just_throttle_it/just_throttle_it.dart';
 
 import 'models.dart';
@@ -284,7 +284,7 @@ class _EqualizerScreenState extends State<EqualizerScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: Row(
                 children: <Widget>[
-                  Text('Preamp', style: theme.textTheme.subtitle1),
+                  Text('Preamp', style: theme.textTheme.titleMedium),
                   const SizedBox(width: 16),
                   Expanded(
                     child: SliderTheme(

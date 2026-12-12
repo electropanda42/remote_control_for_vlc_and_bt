@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -201,7 +201,7 @@ class _OpenMediaState extends State<OpenMedia> with WidgetsBindingObserver {
         const Divider(),
         ListTile(
           dense: widget.settings.dense,
-          title: Text('Starred', style: Theme.of(context).textTheme.subtitle2),
+          title: Text('Starred', style: Theme.of(context).textTheme.titleSmall),
         ),
       ]);
       listItems.addAll(_faves.map((item) => Dismissible(
@@ -239,7 +239,7 @@ class LeaveBehindView extends StatelessWidget {
       color: Colors.red,
       padding: const EdgeInsets.all(16.0),
       child: Row(
-        children: const <Widget>[
+        children: <Widget>[
           Icon(Icons.delete, color: Colors.white),
           Expanded(
             child: Text(''),

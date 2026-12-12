@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'models.dart';
 import 'widgets.dart';
@@ -100,7 +100,7 @@ class _HostIpGuideState extends State<HostIpGuide> {
                 runSpacing: 16,
                 children: [
                   Text('Which operating system are you running VLC on?',
-                      style: theme.textTheme.subtitle1),
+                      style: theme.textTheme.titleMedium),
                   Column(
                       children: OperatingSystem.values
                           .map((os) => RadioListTile(

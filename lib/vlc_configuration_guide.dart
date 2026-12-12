@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'models.dart';
 import 'widgets.dart';
@@ -55,7 +55,7 @@ class _VlcConfigurationGuideState extends State<VlcConfigurationGuide> {
                 runSpacing: 16,
                 children: [
                   Text('Which operating system are you running VLC on?',
-                      style: theme.textTheme.subtitle1),
+                      style: theme.textTheme.titleMedium),
                   Column(
                       children: OperatingSystem.values
                           .map((os) => RadioListTile(
@@ -85,8 +85,7 @@ class _VlcConfigurationGuideState extends State<VlcConfigurationGuide> {
             children: <Widget>[
               TextButton(
                 style: TextButton.styleFrom(
-                  backgroundColor: theme.primaryColor,
-                  primary: Colors.white,
+                  foregroundColor: Colors.white, backgroundColor: theme.primaryColor,
                 ),
                 onPressed: details.onStepContinue,
                 child: Text(_currentStep == 2 ? 'FINISHED' : 'NEXT STEP'),
@@ -153,9 +152,9 @@ class _VlcConfigurationGuideState extends State<VlcConfigurationGuide> {
           ),
         ),
         Step(
-          title: const Text('Close and restart VLC'),
+          title: Text('Close and restart VLC'),
           content: Row(
-            children: const <Widget>[
+            children: <Widget>[
               Text('Close and restart VLC to activate the web interface.'),
             ],
           ),
@@ -175,8 +174,7 @@ class _VlcConfigurationGuideState extends State<VlcConfigurationGuide> {
             children: <Widget>[
               TextButton(
                 style: TextButton.styleFrom(
-                  backgroundColor: theme.primaryColor,
-                  primary: Colors.white,
+                  foregroundColor: Colors.white, backgroundColor: theme.primaryColor,
                 ),
                 onPressed: details.onStepContinue,
                 child: Text(_currentStep == 1 ? 'FINISHED' : 'NEXT STEP'),
@@ -225,9 +223,9 @@ class _VlcConfigurationGuideState extends State<VlcConfigurationGuide> {
           ),
         ),
         Step(
-          title: const Text('Quit and restart VLC'),
+          title: Text('Quit and restart VLC'),
           content: Row(
-            children: const <Widget>[
+            children: <Widget>[
               Text('Quit and restart VLC to activate the web interface.'),
             ],
           ),

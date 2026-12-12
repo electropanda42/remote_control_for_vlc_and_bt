@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:http/http.dart' as http;
 import 'package:xml/xml.dart' as xml;
 
@@ -159,7 +159,7 @@ class _FileBrowserState extends State<FileBrowser> {
       return Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
-          children: const <Widget>[CircularProgressIndicator()],
+          children: <Widget>[CircularProgressIndicator()],
         ),
       );
     }
@@ -187,7 +187,7 @@ class _FileBrowserState extends State<FileBrowser> {
       return Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
-          children: const <Widget>[Text('No compatible files found')],
+          children: <Widget>[Text('No compatible files found')],
         ),
       );
     }
